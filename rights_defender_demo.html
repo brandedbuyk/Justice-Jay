@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rights Defender — Brownsville Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D0D0D;--navy2:#1A0A00;--gold:#F5C518;--gold2:#E6B800;
+  --red:#C0392B;--green:#1A7A4A;--cream:#FAF6EE;--ink:#0D0D0D;
+  --smoke:#AAAAAA;--card:#1C0E00;--border:rgba(232,107,31,0.35);
+  --orange:#E86B1F;--orange2:#CC5A10;--orange-light:#FF8C42;
+  --font-display:"Bebas Neue",sans-serif;
+  --font-body:"Syne",sans-serif;
+  --font-mono:"Syne Mono",monospace;
+}
+html,body{width:100%;min-height:100%;background:var(--navy);color:var(--cream);font-family:var(--font-body);overflow-x:hidden}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* TITLE */
+#s-title{align-items:center;justify-content:center;padding:36px 20px;text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(232,107,31,.2) 0%,transparent 70%)}
+.title-scale{font-size:58px;margin-bottom:8px}
+.title-badge{font-family:var(--font-mono);font-size:11px;letter-spacing:.25em;color:var(--orange-light);
+  border:1px solid var(--orange);padding:5px 14px;border-radius:2px;margin-bottom:18px;display:inline-block}
+#s-title h1{font-family:var(--font-display);font-size:clamp(44px,9vw,84px);line-height:.92;color:white;text-shadow:0 0 30px rgba(232,107,31,.4);margin-bottom:6px}
+#s-title h1 span{color:var(--orange)}
+.title-sub{font-size:15px;color:rgba(250,246,238,.5);max-width:440px;line-height:1.6;margin:0 auto 26px}
+.title-stats{display:flex;gap:24px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:36px;color:var(--orange);display:block}
+.stat-label{font-size:11px;letter-spacing:.12em;color:var(--smoke);text-transform:uppercase}
+.name-row{display:flex;gap:10px;align-items:center;margin-bottom:12px;justify-content:center;flex-wrap:wrap}
+.name-input{font-family:var(--font-body);font-size:16px;background:rgba(255,255,255,.06);
+  border:1px solid var(--border);color:var(--cream);padding:11px 18px;border-radius:2px;
+  outline:none;width:220px;transition:border .2s}
+.name-input:focus{border-color:var(--orange);outline:1px solid rgba(255,255,255,.2)}
+.name-input::placeholder{color:var(--smoke)}
+.btn-primary{font-family:var(--font-display);font-size:20px;letter-spacing:.08em;background:var(--orange);
+  color:white;border:2px solid white;padding:13px 40px;cursor:pointer;border-radius:2px;transition:all .2s}
+.btn-primary:hover{background:var(--orange2)}
+.teacher-link{font-size:12px;color:var(--smoke);margin-top:12px;cursor:pointer;
+  text-decoration:underline;background:none;border:none;font-family:var(--font-body)}
+.teacher-link:hover{color:var(--orange)}
+
+/* MAP */
+#s-map{padding:0}
+.map-header{background:rgba(13,13,13,.97);border-bottom:2px solid var(--orange) !important;backdrop-filter:blur(12px);padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:10px}
+.map-logo{font-family:var(--font-display);font-size:20px;color:var(--orange)}
+.map-score-box{display:flex;align-items:center;gap:16px}
+.player-tag{font-family:var(--font-mono);font-size:13px;color:var(--smoke)}
+.score-display{font-family:var(--font-display);font-size:26px;color:var(--orange)}
+.score-label{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.6);text-transform:uppercase}
+.map-body{padding:24px 18px;max-width:880px;margin:0 auto}
+.map-title{font-family:var(--font-display);font-size:42px;color:var(--cream);margin-bottom:6px}
+.map-sub{font-size:13px;color:var(--smoke);margin-bottom:28px}
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.level-card{background:#1C0E00;border:1px solid rgba(232,107,31,.3);border-radius:4px;padding:18px;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.level-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--orange);transform:scaleY(0);transition:transform .25s;transform-origin:bottom}
+.level-card.unlocked:hover::before{transform:scaleY(1)}
+.level-card.locked{opacity:.4;cursor:not-allowed}
+.level-card.completed{border-color:rgba(26,122,74,.5)}
+.level-card.completed::before{transform:scaleY(1);background:var(--green)}
+.level-num{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--smoke);margin-bottom:5px}
+.level-amend{font-family:var(--font-display);font-size:19px;color:var(--orange);margin-bottom:4px}
+.level-title{font-size:13px;color:rgba(250,246,238,.7);margin-bottom:10px;line-height:1.4}
+.level-status{display:flex;align-items:center;gap:7px;font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%}
+.dot-locked{background:#444}.dot-available{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.dot-completed{background:var(--green);box-shadow:0 0 6px var(--green)}
+.level-pts{font-family:var(--font-mono);font-size:11px;color:var(--smoke);position:absolute;top:12px;right:12px}
+.back-btn{font-family:var(--font-body);font-size:12px;background:transparent;border:1px solid var(--border);
+  color:var(--smoke);padding:5px 12px;cursor:pointer;border-radius:2px;transition:all .2s}
+.back-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* GAME */
+#s-game{padding:0}
+.game-topbar{background:rgba(13,13,13,.97);border-bottom:2px solid var(--orange) !important;backdrop-filter:blur(12px);padding:11px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px}
+.game-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--smoke)}
+.game-breadcrumb span{color:var(--gold);font-family:var(--font-display);font-size:15px}
+.game-pts{font-family:var(--font-display);font-size:22px;color:var(--orange)}
+.game-body{max-width:740px;margin:0 auto;padding:28px 18px 100px}
+.phase-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--orange);
+  text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.phase-label::after{content:"";flex:1;height:1px;background:var(--border)}
+.progress-strip{display:flex;gap:3px;margin-bottom:24px}
+.p-dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s}
+.p-dot.done{background:var(--green)}.p-dot.current{background:var(--orange)}
+
+/* MIA READ BUTTON */
+.mia-btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.08em;color:rgba(250,246,238,.55);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  padding:4px 12px;border-radius:20px;cursor:pointer;transition:all .2s;margin-bottom:10px;white-space:nowrap}
+.mia-btn:hover{color:var(--cream);border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.mia-btn.loading{color:var(--gold);border-color:var(--gold)}
+.mia-btn.playing{color:#88FFBB;border-color:#88FFBB;background:rgba(136,255,187,.07)}
+
+/* AMEND BANNER */
+.amend-banner{background:linear-gradient(135deg,#1A0800,rgba(232,107,31,.25));border:1px solid rgba(232,107,31,.5) !important;
+  border:1px solid var(--border);border-radius:4px;padding:18px 22px;margin-bottom:24px}
+.amend-banner-num{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--smoke);margin-bottom:4px}
+.amend-banner-title{font-family:var(--font-display);font-size:24px;color:var(--orange)}
+
+/* SCENARIO */
+.scenario-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:4px;
+  padding:22px;margin-bottom:24px;position:relative}
+.scenario-card::before{content:"CASE FILE";position:absolute;top:-1px;left:18px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:white;
+  background:var(--orange);padding:2px 9px}
+.scenario-name{font-family:var(--font-display);font-size:18px;color:var(--cream);margin-bottom:8px;margin-top:4px}
+.scenario-text{font-size:15px;color:rgba(250,246,238,.8);line-height:1.75}
+
+/* BONUS */
+.bonus-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;
+  background:rgba(232,107,31,.1);border:1px solid rgba(232,107,31,.3);
+  color:var(--orange);padding:6px 12px;border-radius:3px;margin-bottom:18px;line-height:1.5}
+
+/* CHOICES */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+@media(max-width:500px){.choices{grid-template-columns:1fr}}
+.choice-btn{background:var(--card);border:1px solid var(--border);color:var(--cream);
+  padding:16px 18px;cursor:pointer;border-radius:4px;text-align:left;transition:all .25s;font-family:var(--font-body)}
+.choice-btn:hover{border-color:var(--orange);background:rgba(232,107,31,.08)}
+.choice-icon{font-size:24px;display:block;margin-bottom:7px}
+.choice-title{font-family:var(--font-display);font-size:18px;color:var(--orange);display:block;margin-bottom:4px}
+.choice-desc{font-size:13px;color:var(--smoke);line-height:1.5}
+.choice-btn.deal .choice-title{color:#E88}
+
+/* ARGS */
+.arg-grid{display:flex;flex-direction:column;gap:9px;margin-bottom:22px}
+.arg-card-wrap{display:flex;flex-direction:column;gap:0}
+.arg-card-wrap .mia-btn{margin:0 0 4px 4px;border-radius:0 0 4px 4px;border-top:none;width:auto;align-self:flex-start}
+.arg-btn{background:var(--card);border:1px solid var(--border);color:var(--cream);padding:14px 16px;
+  cursor:pointer;border-radius:4px;text-align:left;transition:all .25s;
+  font-family:var(--font-body);display:flex;gap:11px;align-items:flex-start}
+.arg-btn:hover{border-color:var(--gold)}
+.arg-btn.selected{border-color:var(--orange);background:rgba(232,107,31,.1);outline:2px solid rgba(255,255,255,.2)}
+.arg-letter{font-family:var(--font-display);font-size:20px;color:var(--orange);min-width:24px;line-height:1}
+.arg-text{font-size:14px;line-height:1.6;color:rgba(250,246,238,.85)}
+
+/* WRITE */
+.write-section{background:rgba(232,107,31,.05);border:1px solid rgba(232,107,31,.3);border-radius:4px;padding:18px;margin-bottom:22px}
+.write-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--orange);margin-bottom:9px;display:block}
+.write-prompt-text{font-size:14px;color:rgba(250,246,238,.7);margin-bottom:12px;line-height:1.6}
+.write-area{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--cream);font-family:var(--font-body);font-size:14px;padding:11px 13px;border-radius:2px;
+  resize:vertical;min-height:85px;outline:none;transition:border .2s;line-height:1.6}
+.write-area:focus{border-color:var(--orange);outline:1px solid rgba(255,255,255,.15)}
+.write-area::placeholder{color:rgba(138,138,138,.6)}
+.char-count{font-family:var(--font-mono);font-size:11px;color:var(--smoke);text-align:right;margin-top:5px}
+.char-count.good{color:#88FF88}
+.bonus-hint{font-size:12px;color:rgba(232,107,31,.8);margin-top:7px;line-height:1.5}
+.submit-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.btn-submit{font-family:var(--font-display);font-size:18px;letter-spacing:.06em;background:var(--orange);
+  color:white;border:2px solid white;border:none;padding:11px 28px;cursor:pointer;border-radius:2px;transition:all .2s}
+.btn-submit:disabled{opacity:.35;cursor:not-allowed}
+.btn-submit:not(:disabled):hover{background:var(--orange2)}
+.submit-hint{font-size:12px;color:var(--smoke);font-style:italic;margin-top:6px}
+.save-status{font-family:var(--font-mono);font-size:11px;color:var(--smoke);margin-top:6px}
+
+/* RESULTS */
+.result-panel{border-radius:4px;padding:22px;margin-bottom:22px;animation:fadeIn .4s ease}
+.result-panel.win{background:rgba(26,122,74,.12);border:1px solid rgba(26,122,74,.5)}
+.result-panel.lose{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.4)}
+.result-panel.deal{background:rgba(91,45,142,.12);border:1px solid rgba(91,45,142,.4)}
+.result-icon{font-size:34px;display:block;margin-bottom:9px}
+.result-verdict{font-family:var(--font-display);font-size:26px;margin-bottom:9px}
+.result-panel.win .result-verdict{color:var(--green)}
+.result-panel.lose .result-verdict{color:var(--red)}
+.result-panel.deal .result-verdict{color:#BB88FF}
+.result-body{font-size:14px;color:rgba(250,246,238,.8);line-height:1.7;margin-bottom:12px}
+.result-your-answer{background:rgba(255,255,255,.04);border-left:3px solid var(--gold);
+  padding:9px 13px;font-size:13px;color:rgba(250,246,238,.7);font-style:italic;margin-bottom:12px;line-height:1.6}
+.real-case-box{background:rgba(232,107,31,.1);border:1px solid rgba(232,107,31,.4);
+  border-radius:3px;padding:11px 14px;font-size:13px;color:rgba(250,246,238,.8);line-height:1.6;margin-bottom:12px}
+.real-case-box strong{color:var(--orange-light);display:block;margin-bottom:3px;font-size:14px}
+.pts-earned{font-family:var(--font-display);font-size:18px;color:var(--orange);margin-top:9px}
+.bonus-earned{font-size:13px;color:var(--orange);margin-top:3px}
+.result-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn-next{font-family:var(--font-display);font-size:16px;background:var(--orange);color:white;
+  border:2px solid white;padding:11px 26px;cursor:pointer;border-radius:2px;transition:all .2s}
+.btn-next:hover{background:var(--orange2)}
+.btn-retry{font-family:var(--font-display);font-size:16px;background:transparent;
+  border:1px solid var(--border);color:var(--smoke);padding:11px 22px;cursor:pointer;border-radius:2px;transition:all .2s}
+.btn-retry:hover{border-color:var(--gold);color:var(--gold)}
+
+/* AVATAR */
+.avatar-wrap{position:fixed;bottom:10px;right:10px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.avatar-wrap.hidden{display:none}
+.avatar-bubble{background:#1A0800;border:2px solid var(--orange);border-radius:16px 16px 4px 16px;
+  padding:11px 15px;max-width:220px;font-size:13px;color:var(--cream);line-height:1.55;
+  pointer-events:auto;position:relative;animation:bubblePop .3s ease;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.avatar-bubble::after{content:"";position:absolute;bottom:-10px;right:20px;width:0;height:0;
+  border-left:10px solid transparent;border-top:10px solid var(--orange)}
+.avatar-bubble.hidden{display:none}
+@keyframes bubblePop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.av-close{position:absolute;top:-8px;right:-8px;width:18px;height:18px;background:var(--red);
+  border-radius:50%;border:none;color:white;font-size:10px;cursor:pointer;pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.avatar-body{pointer-events:auto;cursor:pointer;transition:transform .2s;user-select:none;text-align:center}
+.avatar-body:hover{transform:scale(1.05)}
+.avatar-body:active{transform:scale(.95)}
+.avatar-img{width:100px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));display:block}
+.av-loading{font-family:var(--font-mono);font-size:10px;color:var(--orange);text-align:center;margin-top:2px;display:none}
+.av-loading.visible{display:block}
+.avatar-tap{font-family:var(--font-mono);font-size:9px;color:var(--smoke);letter-spacing:.06em;margin-top:1px;text-align:center}
+
+/* TEACHER */
+#s-teacher-login{align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+.login-box{background:#1A0800;border:2px solid var(--orange);border-radius:4px;padding:38px;max-width:380px;width:100%}
+.login-title{font-family:var(--font-display);font-size:34px;color:var(--orange);margin-bottom:7px}
+.login-sub{font-size:13px;color:var(--smoke);margin-bottom:24px;line-height:1.6}
+.login-input{width:100%;font-family:var(--font-body);font-size:15px;background:rgba(255,255,255,.06);
+  border:1px solid var(--border);color:var(--cream);padding:11px 16px;border-radius:2px;
+  outline:none;margin-bottom:13px;transition:border .2s}
+.login-input:focus{border-color:var(--gold)}
+.login-error{font-size:13px;color:#FCA5A5;margin-top:7px;display:none}
+#s-teacher{padding:0}
+.dash-header{background:#0D0D0D;border-bottom:2px solid var(--orange) !important;padding:15px 22px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:10}
+.dash-logo{font-family:var(--font-display);font-size:17px;color:var(--orange)}
+.dash-body{max-width:1280px;margin:0 auto;padding:24px 18px}
+.dash-title{font-family:var(--font-display);font-size:40px;color:var(--cream);margin-bottom:4px}
+.dash-sub{font-size:13px;color:var(--smoke);margin-bottom:24px}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:28px}
+.dash-stat{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:16px;text-align:center}
+.dash-stat-num{font-family:var(--font-display);font-size:34px;color:var(--orange)}
+.dash-stat-label{font-size:11px;color:var(--smoke);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.filter-row{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-select{font-family:var(--font-body);font-size:13px;background:var(--card);
+  border:1px solid var(--border);color:var(--cream);padding:6px 11px;border-radius:2px;outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--gold)}
+.filter-label{font-size:11px;color:var(--smoke);letter-spacing:.08em;text-transform:uppercase}
+.btn-refresh{font-family:var(--font-display);font-size:13px;background:transparent;
+  border:1px solid var(--border);color:var(--smoke);padding:6px 14px;cursor:pointer;border-radius:2px;transition:all .2s}
+.btn-refresh:hover{border-color:var(--gold);color:var(--gold)}
+.btn-export{font-family:var(--font-display);font-size:13px;background:var(--gold);color:var(--ink);border:none;padding:6px 14px;cursor:pointer;border-radius:2px}
+.btn-export:hover{background:var(--gold2)}
+.responses-table{width:100%;border-collapse:collapse;font-size:12px}
+.responses-table th{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--smoke);
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;
+  background:rgba(15,32,64,.9);position:sticky;top:54px;z-index:5}
+.responses-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;line-height:1.5}
+.responses-table tr:hover td{background:rgba(245,197,24,.03)}
+.resp-text{max-width:220px;font-size:12px;color:rgba(250,246,238,.8);line-height:1.5}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.tag-win{background:rgba(26,122,74,.3);color:#6EE7A0}
+.tag-lose{background:rgba(192,57,43,.3);color:#FCA5A5}
+.tag-deal{background:rgba(91,45,142,.3);color:#C4B5FD}
+.tag-strong{background:rgba(26,122,74,.3);color:#6EE7A0}
+.tag-ok{background:rgba(245,197,24,.2);color:var(--gold)}
+.tag-weak{background:rgba(192,57,43,.3);color:#FCA5A5}
+.tag-bonus{background:rgba(232,107,31,.25);color:var(--orange)}
+.stu-cell{font-family:var(--font-display);font-size:14px;color:var(--orange);white-space:nowrap}
+.pts-cell{font-family:var(--font-display);font-size:17px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="screen active" id="s-title">
+  <div style="font-family:var(--font-display);font-size:14px;letter-spacing:.3em;color:var(--orange);margin-bottom:8px">BROWNSVILLE COLLABORATIVE MIDDLE SCHOOL</div><div style="background:rgba(232,107,31,.15);border:1px solid rgba(232,107,31,.5);border-radius:4px;padding:8px 20px;margin-bottom:16px;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--orange)">PUBLIC DEMO — Built by Kendrea Griffith, BCMS Brooklyn</div>
+  <div class="title-scale">⚖️</div>
+  <div class="title-badge">Public Demo · 4 Scenarios</div>
+  <h1>RIGHTS<br><span>DEFENDER</span></h1>
+  <p class="title-sub">A 4-scenario demo of Rights Defender — an AI-powered civics game built for 7th graders in Brownsville, Brooklyn. Enter any name to play.</p>
+  <div style="background:rgba(232,107,31,.12);border:1px solid rgba(232,107,31,.4);border-radius:4px;padding:10px 18px;margin-bottom:16px;font-size:13px;color:rgba(250,246,238,.8);max-width:440px;text-align:left"><strong style="color:var(--orange)">⚠ Read carefully:</strong> Not every case in this game is a rights violation. Some are — some are not. You have to figure out which is which.</div>
+  <div class="title-stats">
+    <div class="stat"><span class="stat-num">4</span><span class="stat-label">Demo Levels</span></div>
+    <div class="stat"><span class="stat-num">12</span><span class="stat-label">Max Points</span></div>
+    <div class="stat"><span class="stat-num">+1</span><span class="stat-label">Bonus/Level</span></div>
+  </div>
+  <div class="name-row">
+    <input class="name-input" id="player-name" type="text" placeholder="Enter your name or initials" maxlength="20">
+    <button class="btn-primary" onclick="startGame()">ENTER THE COURTROOM</button>
+  </div>
+  <p style="font-size:11px;color:var(--smoke);margin-top:4px">Public demo — responses are not saved. <a href="https://github.com" style="color:var(--orange)">View on GitHub</a></p>
+  
+</div>
+
+<!-- MAP -->
+<div class="screen" id="s-map">
+  <div class="map-header">
+    <div class="map-logo">⚖ RIGHTS DEFENDER</div>
+    <div class="map-score-box">
+      <div><div class="score-label">Player</div><div class="player-tag" id="map-player">—</div></div>
+      <div><div class="score-label">Score</div><div class="score-display" id="map-score">0</div></div>
+      <button class="back-btn" onclick="showScreen('s-title')">← Exit</button>
+    </div>
+  </div>
+  <div class="map-body">
+    <div class="map-title">SELECT YOUR CASE</div>
+    <div class="map-sub">4 demo scenarios — play in any order. One scenario (Level 4) is a tricky NOT-violated case. Read carefully.</div>
+    <div class="levels-grid" id="levels-grid"></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="s-game">
+  <div class="game-topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="back-btn" onclick="showScreen('s-map')">← Cases</button>
+      <div class="game-breadcrumb">
+        <span id="g-level-label">Level 1</span>
+        <span style="color:var(--smoke)">·</span>
+        <span id="g-amend-label" style="color:var(--cream);font-family:var(--font-body);font-size:12px">1st Amendment</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <span class="score-label">PTS</span>
+      <span class="game-pts" id="g-score">0</span>
+    </div>
+  </div>
+  <div class="game-body" id="game-body"></div>
+</div>
+
+<!-- TEACHER DASHBOARD REMOVED FOR PUBLIC DEMO -->
+<div class="screen" id="s-teacher">
+  <div class="dash-header">
+    <div class="dash-logo">⚖ RIGHTS DEFENDER — TEACHER DASHBOARD</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn-refresh" onclick="loadDash()">↻ Refresh</button>
+      <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+      <button class="back-btn" onclick="showScreen('s-title')">← Exit</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="dash-title">STUDENT RESPONSES</div>
+    <div class="dash-sub">Live data — every written response, argument choice, bonus points, and score.</div>
+    <div class="dash-stats">
+      <div class="dash-stat"><div class="dash-stat-num" id="d-students">—</div><div class="dash-stat-label">Students</div></div>
+      <div class="dash-stat"><div class="dash-stat-num" id="d-responses">—</div><div class="dash-stat-label">Responses</div></div>
+      <div class="dash-stat"><div class="dash-stat-num" id="d-avg">—</div><div class="dash-stat-label">Avg Score</div></div>
+      <div class="dash-stat"><div class="dash-stat-num" id="d-bonus">—</div><div class="dash-stat-label">Bonus Pts</div></div>
+      <div class="dash-stat"><div class="dash-stat-num" id="d-complete">—</div><div class="dash-stat-label">Finished All 10</div></div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+      <select class="filter-select" id="f-student" onchange="loadDash()"><option value="">All Students</option></select>
+      <select class="filter-select" id="f-level" onchange="loadDash()">
+        <option value="">All Levels</option>
+        <option value="1">L1 · 1st Amendment</option><option value="2">L2 · 2nd Amendment</option>
+        <option value="3">L3 · 3rd Amendment</option><option value="4">L4 · 4th Amendment</option>
+        <option value="5">L5 · 5th Amendment</option><option value="6">L6 · 6th Amendment</option>
+        <option value="7">L7 · 7th Amendment</option><option value="8">L8 · 8th Amendment</option>
+        <option value="9">L9 · 9th Amendment</option><option value="10">L10 · 10th Amendment</option>
+      </select>
+      <select class="filter-select" id="f-result" onchange="loadDash()">
+        <option value="">All Results</option>
+        <option value="win">Won</option><option value="lose">Lost</option><option value="deal">Took Deal</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="responses-table">
+        <thead><tr>
+          <th>Student</th><th>Level</th><th>Case</th><th>Choice</th>
+          <th>Argument</th><th>Result</th><th>Pts</th><th>Bonus</th>
+          <th>Written Response</th><th>Time</th>
+        </tr></thead>
+        <tbody id="dash-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AVATAR -->
+<div class="avatar-wrap" id="avatar-wrap">
+  <div class="avatar-bubble hidden" id="avatar-bubble">
+    <button class="av-close" onclick="avDismiss()">&#x2715;</button>
+    <span id="avatar-text">I'm Justice Jay. I got you through this.</span>
+  </div>
+  <div class="avatar-body" id="avatar-body" onclick="avTapped()">
+    <img src="data:image/png;base64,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" class="avatar-img" alt="Justice Jay"/>
+    <div class="av-loading" id="av-loading"></div>
+    <div class="avatar-tap" id="av-tap-hint">tap me</div>
+  </div>
+</div>
+
+<script>
+const SB_URL = ''; // Database disabled in public demo
+const SB_KEY = ''; // Database disabled in public demo
+// Teacher dashboard removed from public demo
+const EL_KEY = ''; // Voice disabled in public demo
+const EL_VOICE_JAY = ''; // Voice disabled in public demo
+const EL_VOICE_MIA = ''; // Voice disabled in public demo
+
+async function dbSave(row){ return true; } // No-op in public demo
+async function dbLoad(filters){
+  let url=SB_URL+'/rest/v1/game_responses?order=created_at.desc&limit=1000';
+  if(filters.student)url+='&student_name=eq.'+encodeURIComponent(filters.student);
+  if(filters.level)url+='&level_id=eq.'+filters.level;
+  if(filters.result)url+='&result=eq.'+filters.result;
+  try{const r=await fetch(url,{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});return await r.json();}
+  catch(e){return[];}
+}
+
+// MIA — read to me
+let _miaAudio=null;
+async function miaRead(text,btnId){
+  if(!EL_KEY){ 
+    const btn=btnId?document.getElementById(btnId):null;
+    if(btn) btn.title="Voice unavailable in public demo";
+    return;
+  }
+  const btn=btnId?document.getElementById(btnId):null;
+  if(_miaAudio&&btn&&btn.classList.contains('playing')){
+    _miaAudio.pause();_miaAudio=null;
+    if(btn){btn.classList.remove('playing','loading');btn.innerHTML='🔊 Read to me';}
+    return;
+  }
+  if(_miaAudio){_miaAudio.pause();_miaAudio=null;}
+  document.querySelectorAll('.mia-btn').forEach(b=>{b.classList.remove('playing','loading');b.innerHTML='🔊 Read to me';});
+  if(btn){btn.classList.add('loading');btn.innerHTML='⏳ Loading...';}
+  try{
+    const res=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE_MIA+'/stream',{
+      method:'POST',
+      headers:{'xi-api-key':EL_KEY,'Content-Type':'application/json','Accept':'audio/mpeg'},
+      body:JSON.stringify({text:text,model_id:'eleven_turbo_v2',
+        voice_settings:{stability:0.55,similarity_boost:0.75,style:0.2,use_speaker_boost:true}})
+    });
+    if(!res.ok)throw new Error('EL '+res.status);
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    _miaAudio=new Audio(url);
+    if(btn){btn.classList.remove('loading');btn.classList.add('playing');btn.innerHTML='⏹ Stop';}
+    _miaAudio.onended=()=>{URL.revokeObjectURL(url);_miaAudio=null;
+      if(btn){btn.classList.remove('playing');btn.innerHTML='🔊 Read to me';}};
+    _miaAudio.onerror=()=>{_miaAudio=null;
+      if(btn){btn.classList.remove('playing','loading');btn.innerHTML='🔊 Read to me';}};
+    await _miaAudio.play();
+  }catch(err){
+    console.warn('Mia error:',err);
+    if(btn){btn.classList.remove('loading','playing');btn.innerHTML='🔊 Read to me';}
+  }
+}
+const _miaTexts={};
+function miaBtn(text,id){
+  _miaTexts[id]=text;
+  return '<button class="mia-btn" id="'+id+'" onclick="_miaPlay(this.id)">🔊 Read to me</button>';
+}
+function _miaPlay(id){miaRead(_miaTexts[id]||'',id);}
+
+// JUSTICE JAY VOICE
+let _jayAudio=null;
+async function jaySpeak(text){
+  if(!EL_KEY) return; // Voice disabled in public demo
+  if(_jayAudio){_jayAudio.pause();_jayAudio=null;}
+  const loadEl=document.getElementById('av-loading');
+  const tapEl=document.getElementById('av-tap-hint');
+  if(loadEl){loadEl.classList.add('visible');loadEl.textContent='🎤';}
+  if(tapEl)tapEl.style.display='none';
+  try{
+    const res=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE_JAY+'/stream',{
+      method:'POST',
+      headers:{'xi-api-key':EL_KEY,'Content-Type':'application/json','Accept':'audio/mpeg'},
+      body:JSON.stringify({text:text,model_id:'eleven_turbo_v2',
+        voice_settings:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true}})
+    });
+    if(!res.ok)throw new Error('EL '+res.status);
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    _jayAudio=new Audio(url);
+    if(loadEl)loadEl.textContent='🔊';
+    _jayAudio.onended=()=>{URL.revokeObjectURL(url);_jayAudio=null;
+      if(loadEl)loadEl.classList.remove('visible');
+      if(tapEl)tapEl.style.display='block';};
+    _jayAudio.onerror=()=>{_jayAudio=null;
+      if(loadEl)loadEl.classList.remove('visible');
+      if(tapEl)tapEl.style.display='block';};
+    await _jayAudio.play();
+  }catch(err){
+    console.warn('Jay voice:',err);
+    if(loadEl)loadEl.classList.remove('visible');
+    if(tapEl)tapEl.style.display='block';
+  }
+}
+
+// AVATAR
+const AV_LINES={
+  title:[
+    "I'm Justice Jay from Brownsville. These rights are YOURS — let's make sure you know how to use them!",
+    "Put in your name and let's get into it. Every case in this game is real.",
+    "Real talk — knowing your rights could change your life. Let's go."
+  ],
+  map:[
+    "Each level is locked until you finish the one before. Start at Level 1.",
+    "Your teacher sees every answer you write. Put in real effort — it counts.",
+    "You got this. One amendment at a time. I'll be right here."
+  ],
+  scenario:[
+    "Read the whole case before you decide anything. Put yourself in their shoes.",
+    "This could happen on your block. What does the Constitution say about it?",
+    "Take your time with this one. The details matter — they always do in court."
+  ],
+  argue:[
+    "One of these arguments is strong because it uses the actual amendment correctly. Read all three first.",
+    "Vague answers don't win cases. Which argument is the most specific and connected to the law?",
+    "Think about what right this amendment protects — then find the argument that uses it directly."
+  ],
+  write:[
+    "Now write your explanation. Your teacher reads every response — show them what you know!",
+    "Use the amendment in your answer. The more specific, the stronger your argument.",
+    "Bonus tip — if you know the real court case for this amendment, mention it for an extra point!"
+  ],
+  win:[
+    "That's the move! Read the real case at the bottom — that's your history right there!",
+    "The jury ruled in your favor! You knew the right AND backed it up. Let's go!",
+    "That's what I'm talking about! Keep that energy for the next case!"
+  ],
+  lose:[
+    "Don't quit! Read the feedback, pick a different argument, and try again. You still get points!",
+    "Real lawyers lose sometimes too. Read the hint, think it through, come back stronger.",
+    "You're close! The right answer is still there — read the feedback and adjust."
+  ],
+  deal:[
+    "Look what you gave up. Real talk — knowing your rights means using them.",
+    "See what you walked away from? Go back and fight it! You got more than you think.",
+    "People take bad deals every day because they don't know their rights. That's why this class matters."
+  ],
+  bonus:[
+    "You mentioned the real court case?! Bonus point! You're doing history!",
+    "BONUS POINT! You connected this to real legal history. That is next level!"
+  ],
+  idle:[
+    "Still thinking? That's good. Good lawyers don't rush.",
+    "Tap me if you want a tip!",
+    "Your written response matters just as much as which argument you pick.",
+    "Every amendment we cover protects a real right you have today.",
+    "You're doing great. Keep going!"
+  ]
+};
+let _avIdx={},_avIdleT=null,_avScreen='title';
+function _avGet(key){
+  if(!_avIdx[key])_avIdx[key]=0;
+  const lines=AV_LINES[key]||AV_LINES.idle;
+  const line=lines[_avIdx[key]%lines.length];
+  _avIdx[key]++;
+  return line;
+}
+function avShow(text,autoHide){
+  autoHide=autoHide!==false;
+  const bubble=document.getElementById('avatar-bubble');
+  const textEl=document.getElementById('avatar-text');
+  if(!bubble||!textEl)return;
+  textEl.textContent=text;
+  bubble.classList.remove('hidden');
+  jaySpeak(text);
+  if(autoHide){clearTimeout(_avIdleT);_avIdleT=setTimeout(()=>bubble.classList.add('hidden'),9000);}
+}
+function avDismiss(){
+  const b=document.getElementById('avatar-bubble');
+  if(b)b.classList.add('hidden');
+  if(_jayAudio){_jayAudio.pause();_jayAudio=null;}
+}
+function avTapped(){
+  let key=_avScreen;
+  if(_avScreen==='game'){
+    const phase=(typeof G!=='undefined')?G.gamePhase:'scenario';
+    key=phase==='argue'?'argue':phase==='result-win'?'win':phase==='result-lose'?'lose':phase==='deal'?'deal':'scenario';
+  }
+  avShow(_avGet(key),true);
+}
+function avHide(){const w=document.getElementById('avatar-wrap');if(w)w.classList.add('hidden');}
+function avReveal(){const w=document.getElementById('avatar-wrap');if(w)w.classList.remove('hidden');}
+function avSay(key){clearTimeout(_avIdleT);setTimeout(()=>avShow(_avGet(key),true),700);}
+
+const LEVELS=[
+  {id:1,amendment:"4th Amendment",right:"Protection from Unreasonable Search & Seizure",
+   caseTitle:"Stopped on the Way Home",
+   scenario:"Jaylen, 16, is walking home from basketball practice on Sutter Avenue when two NYPD officers stop him. They say he looks like someone they are looking for and search his backpack without asking permission. They find nothing. Jaylen's family argues the stop had no legal basis.",
+   yourSide:"Jaylen & his family — the stop and search was unconstitutional",
+   arguments:[
+     {text:"The 4th Amendment protects people from being searched without a good reason. Police need a specific, real reason — not just that someone looks suspicious — before they can stop and search you. Looking like someone is not enough.",strength:"strong"},
+     {text:"Jaylen was not doing anything wrong so the police had no right to search him.",strength:"ok"},
+     {text:"If Jaylen had nothing to hide then it should not matter that they searched him.",strength:"weak"}],
+   winResponse:"That is the winning argument. The 4th Amendment requires police to have a specific real reason — not just a hunch or appearance — before stopping and searching someone. Looking like someone is not legally sufficient.",
+   loseResponse:"You are right that he was treated unfairly — but to win legally you need to name what the 4th Amendment actually requires: a specific real reason, not just suspicion based on how someone looks.",
+   dealResponse:"Jaylen and his family drop it. But the 4th Amendment protects every person from exactly this kind of stop. Courts have ruled repeatedly that appearance alone is not enough to justify a search.",
+   realCase:"Terry v. Ohio (1968) + Floyd v. City of New York (2013)",
+   realCaseDesc:"Terry v. Ohio set the rule that police need reasonable suspicion to stop someone. Floyd v. NYC found that the NYPD's stop-and-frisk program illegally targeted Black and Latino men — violating the 4th Amendment.",
+   bonusKeywords:["terry","ohio","floyd","stop and frisk","reasonable suspicion"],
+   writePrompt:"Some people say if you have nothing to hide you have nothing to fear. Why is that argument dangerous when it comes to the 4th Amendment?"},
+  {id:2,amendment:"5th Amendment",right:"Protection Against Self-Incrimination",
+   caseTitle:"Questioned Without a Lawyer",
+   scenario:"Marcus, 17, is brought into a police precinct and questioned for five hours about a fight near his school. No parent is called. No lawyer is present. Officers pressure him saying things will go easier if he just tells them what happened. Exhausted and scared, Marcus makes a statement.",
+   yourSide:"Marcus & his attorney — his rights were violated",
+   arguments:[
+     {text:"Before the police can question someone, they are legally required to tell that person their rights — including the right to stay silent and the right to a lawyer. Marcus was never told his rights. Anything he said in that room cannot be used against him.",strength:"strong"},
+     {text:"Marcus was scared and did not know his rights so the statement should not be used.",strength:"ok"},
+     {text:"Marcus should have just refused to talk if he did not want to answer questions.",strength:"weak"}],
+   winResponse:"Exactly right. Police are required by law to inform suspects of their rights before questioning. The right to stay silent is protected by the 5th Amendment. Marcus was never told this. His statement cannot legally be used against him.",
+   loseResponse:"You have the right idea — but you need to name the specific rule: before questioning, police must inform suspects of their right to stay silent and their right to a lawyer. Without that warning, nothing Marcus said is admissible.",
+   dealResponse:"Marcus's statement stands and is used in court. He never knew he had the right to stay silent. The 5th Amendment protects every person from being forced to be a witness against themselves.",
+   realCase:"Miranda v. Arizona (1966)",
+   realCaseDesc:"The Supreme Court ruled that before any police questioning, suspects must be told: you have the right to remain silent, anything you say can be used against you, and you have the right to an attorney.",
+   bonusKeywords:["miranda","arizona","1966","miranda rights","remain silent"],
+   writePrompt:"Why do you think the Supreme Court decided that police must tell suspects their rights BEFORE questioning them? What problem were they trying to fix?"},
+  {id:3,amendment:"9th Amendment",right:"Rights Not Listed Are Still Protected",
+   caseTitle:"The Right to Record",
+   scenario:"Keisha is standing on the sidewalk outside her building filming police officers who are arresting her neighbor. An officer tells her to stop recording and threatens to arrest her for interference. Keisha says she has the right to record police in public even though it is not specifically written in the Constitution.",
+   yourSide:"Keisha — she has the right to record police in public",
+   arguments:[
+     {text:"The 9th Amendment says that just because a right is not listed in the Constitution does not mean people do not have it. Courts across the country have recognized the right to film police in public as a protected right. Keisha was on a public sidewalk doing nothing illegal.",strength:"strong"},
+     {text:"Keisha should be able to film whatever she wants in public. That is just common sense.",strength:"ok"},
+     {text:"The police were doing their job and Keisha was getting in the way.",strength:"weak"}],
+   winResponse:"Perfect. The 9th Amendment is exactly for situations like this — rights that exist even if they are not written down. Courts in all 50 states have recognized the right to record police in public. Keisha was on a public sidewalk. She had every right.",
+   loseResponse:"You need to connect this to the 9th Amendment specifically. This amendment says rights do not disappear just because they are not listed. Name it and explain how the right to record police fits under it.",
+   dealResponse:"Keisha puts her phone away. The arrest is never recorded. Later the officer's account is disputed and there is no video. The right to record police is recognized everywhere — Keisha gave it up without knowing she had it.",
+   realCase:"Right to record police — recognized in all 50 states",
+   realCaseDesc:"Courts in all 50 states have recognized the right to record police in public as constitutionally protected under the 9th Amendment, which covers rights the founders could not predict.",
+   bonusKeywords:["ninth amendment","9th amendment","unenumerated","record police","filming"],
+   writePrompt:"The 9th Amendment says you have rights that are not written in the Constitution. Name one right you think people should have that is not listed. Why should it be protected?"},
+  {id:4,amendment:"4th Amendment",right:"Protection from Unreasonable Search & Seizure",
+   caseTitle:"The Gun on the Desk",
+   scenario:"Officer Rivera is the school safety officer at a Brownsville middle school. Walking past a locked classroom door, she looks through the small window and clearly sees a handgun sitting on a student's desk with no teacher present. She breaks open the door and enters without a warrant. She finds the gun is real and loaded. The student whose desk it is says Officer Rivera violated the 4th Amendment by entering without permission.",
+   yourSide:"Officer Rivera — the search was constitutional under the plain view doctrine",
+   arguments:[
+     {text:"The 4th Amendment allows warrantless entry when three conditions are met: the officer is lawfully present, the evidence is in plain view, and it is immediately clear the item is evidence of a crime. Officer Rivera was legally in the hallway, could clearly see the loaded gun, and had an immediate safety emergency. The search was constitutional.",strength:"strong"},
+     {text:"Officer Rivera should have gotten a warrant first before entering the room.",strength:"ok"},
+     {text:"Since the door was locked, Officer Rivera had no right to enter under any circumstances.",strength:"weak"}],
+   winResponse:"Correct. This is a situation where the 4th Amendment's plain view doctrine applies — AND where immediate safety concerns create exigent circumstances. Officer Rivera was lawfully in the hallway, the gun was in plain sight, and waiting for a warrant when a loaded weapon was unattended in a school would create an unreasonable danger. Courts have consistently upheld searches under these conditions.",
+   loseResponse:"Think about the plain view doctrine. When officers are legally present and can clearly see evidence of a crime or immediate danger — especially in a school safety context — they do not always need a warrant. The key factors are: lawful presence, clear visibility, and immediate threat.",
+   dealResponse:"Officer Rivera waits for a warrant. During that time, another student enters the room and picks up the gun. The plain view doctrine and exigent circumstances exist precisely for situations like this — when waiting for a warrant would create immediate danger.",
+   realCase:"Horton v. California (1990) — Plain View Doctrine",
+   realCaseDesc:"The Supreme Court confirmed the plain view doctrine: officers can seize evidence without a warrant when they are lawfully present, the item is clearly visible, and it is immediately apparent the item is contraband or evidence of a crime.",
+   bonusKeywords:["plain view","horton","california","1990","exigent","warrant","lawfully","school safety","immediate danger"],
+   writePrompt:"Officer Rivera entered a locked classroom without a warrant after seeing a gun through the window. Explain whether this was constitutional or not using what you know about the 4th Amendment and when warrantless searches are allowed."}
+];
+
+let G={player:'',score:0,completedLevels:{},currentLevel:null,gamePhase:'scenario',selectedArg:null,writtenResponse:'',attempt:1};
+let dashData=[];
+function loadLocal(){try{const s=localStorage.getItem('rd_final');if(s)Object.assign(G,JSON.parse(s));}catch(e){}}
+function saveLocal(){try{localStorage.setItem('rd_final',JSON.stringify(G));}catch(e){}}
+
+function showScreen(id){
+  try{
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const el=document.getElementById(id);
+    if(el)el.classList.add('active');
+    if(id==='s-map')renderMap();
+    try{window.scrollTo(0,0);}catch(e){}
+    if(id==='s-teacher'||id==='s-teacher-login'){avHide();}
+    else{avReveal();if(id==='s-title')avSay('title');else if(id==='s-map')avSay('map');}
+    _avScreen=id.replace('s-','');
+  }catch(err){console.error('showScreen:',err);}
+}
+
+function startGame(){
+  try{
+    const n=document.getElementById('player-name').value.trim();
+    if(!n){alert('Please enter your name first!');return;}
+    G.player=n;saveLocal();showScreen('s-map');
+  }catch(err){alert('Error: '+err.message);}
+}
+function checkPass(){ return; // Disabled in demo
+  if(document.getElementById('teacher-pass').value===TEACHER_PASS){
+    document.getElementById('login-error').style.display='none';
+    showScreen('s-teacher');loadDash();
+  }else{
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('teacher-pass').value='';
+  }
+}
+
+function renderMap(){
+  document.getElementById('map-player').textContent=G.player;
+  document.getElementById('map-score').textContent=G.score;
+  const grid=document.getElementById('levels-grid');
+  grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const done=G.completedLevels[lv.id];
+    const locked=false; // All levels unlocked — complete all 12 for final score
+    const card=document.createElement('div');
+    card.className='level-card'+(locked?' locked':' unlocked')+(done?' completed':'');
+    const notViolated = lv.id===1||lv.id===3;
+    card.innerHTML=`<div class="level-pts">${done?done.pts+'pts':''}</div>
+      <div class="level-num">LEVEL ${lv.id} · ${locked?'🔒':done?'✅':'⚡'}</div>
+      <div class="level-amend">${lv.amendment}${notViolated?' <span style="font-size:10px;background:rgba(232,107,31,.2);border:1px solid rgba(232,107,31,.4);padding:1px 6px;border-radius:3px;color:var(--orange)">tricky</span>':''}</div>
+      <div class="level-title">${lv.caseTitle}</div>
+      <div class="level-status">
+        <div class="status-dot ${locked?'dot-locked':done?'dot-completed':'dot-available'}"></div>
+        <span style="font-size:11px;color:var(--smoke)">${lv.right}</span>
+      </div>`;
+    if(!locked)card.onclick=()=>launchLevel(lv.id);
+    grid.appendChild(card);
+  });
+}
+
+function launchLevel(id){
+  G.currentLevel=id;G.gamePhase='scenario';G.selectedArg=null;G.writtenResponse='';G.attempt=1;
+  const lv=LEVELS.find(l=>l.id===id);
+  document.getElementById('g-level-label').textContent='Level '+id;
+  document.getElementById('g-amend-label').textContent=lv.amendment;
+  document.getElementById('g-score').textContent=G.score;
+  showScreen('s-game');render();
+}
+
+function dots(){
+  return LEVELS.map(l=>{
+    const done=G.completedLevels[l.id],cur=l.id===G.currentLevel;
+    return '<div class="p-dot '+(done?'done':cur?'current':'')+'"></div>';
+  }).join('');
+}
+
+function render(){
+  const lv=LEVELS.find(l=>l.id===G.currentLevel);
+  const body=document.getElementById('game-body');
+  document.getElementById('g-score').textContent=G.score;
+  _avScreen='game';
+  clearTimeout(_avIdleT);
+  setTimeout(function(){
+    const phase=G.gamePhase;
+    if(phase==='scenario')avSay('scenario');
+    else if(phase==='argue')avSay('argue');
+    else if(phase==='result-win'){const b=G.completedLevels[G.currentLevel]&&G.completedLevels[G.currentLevel].bonus;avSay(b?'bonus':'win');}
+    else if(phase==='result-lose')avSay('lose');
+    else if(phase==='deal')avSay('deal');
+    _avIdleT=setTimeout(function(){
+      const bub=document.getElementById('avatar-bubble');
+      if(bub&&bub.classList.contains('hidden'))avShow(_avGet('idle'),true);
+    },35000);
+  },700);
+
+  if(G.gamePhase==='scenario'){
+    body.innerHTML=`<div class="progress-strip">${dots()}</div>
+      <div class="phase-label">Amendment</div>
+      <div class="amend-banner">
+        <div class="amend-banner-num">${lv.amendment.toUpperCase()} · ${lv.right.toUpperCase()}</div>
+        <div class="amend-banner-title">${lv.caseTitle}</div>
+      </div>
+      <div class="scenario-card">
+        <div class="scenario-name">${lv.caseTitle}</div>
+        ${miaBtn(lv.scenario,'mia-scene')}
+        <div class="scenario-text">${lv.scenario}</div>
+      </div>
+      <div style="background:rgba(245,197,24,.06);border:1px solid var(--border);border-radius:4px;padding:14px 18px;margin-bottom:24px;font-size:14px">
+        <strong style="color:var(--orange)">You represent:</strong> ${lv.yourSide}
+      </div>
+      <div class="phase-label">Choose Your Path</div>
+      <div class="choices">
+        <button class="choice-btn fight" onclick="chooseFight()">
+          <span class="choice-icon">⚔️</span>
+          <span class="choice-title">FIGHT IT</span>
+          <span class="choice-desc">Defend the right. Pick your argument and back it up in writing. Win up to 3 points.</span>
+        </button>
+        <button class="choice-btn deal" onclick="chooseDeal()">
+          <span class="choice-icon">🤝</span>
+          <span class="choice-title">TAKE THE DEAL</span>
+          <span class="choice-desc">Give up the fight. See what it costs.</span>
+        </button>
+      </div>`;
+  }
+  else if(G.gamePhase==='argue'){
+    body.innerHTML=`<div class="progress-strip">${dots()}</div>
+      <div class="scenario-card">
+        <div class="scenario-name">${lv.caseTitle}</div>
+        <div class="scenario-text" style="font-size:13px;margin-top:6px">${lv.yourSide}</div>
+      </div>
+      <div class="bonus-badge">⭐ Bonus +1 pt: If you know the real court case for this amendment, mention it in your written response!</div>
+      <div class="phase-label">Step 1 — Pick Your Argument</div>
+      <div class="arg-grid">
+        ${lv.arguments.map((a,i)=>`<div class="arg-card-wrap">
+          <button class="arg-btn" id="arg-${i}" onclick="selArg(${i})">
+            <div class="arg-letter">${String.fromCharCode(65+i)}</div>
+            <div class="arg-text">${a.text}</div>
+          </button>
+          ${miaBtn(a.text,'mia-arg-'+i)}
+        </div>`).join('')}
+      </div>
+      <div class="phase-label">Step 2 — Back It Up In Writing</div>
+      <div class="write-section">
+        <span class="write-label">YOUR WRITTEN RESPONSE — SAVED TO YOUR TEACHER</span>
+        ${miaBtn(lv.writePrompt,'mia-prompt')}
+        <div class="write-prompt-text">${lv.writePrompt}</div>
+        <textarea class="write-area" id="write-area" oninput="onWrite()" maxlength="600"
+          placeholder="Write at least 2 sentences. Your teacher will read this."></textarea>
+        <div class="char-count" id="char-count">0 characters — need at least 80 to submit</div>
+        <div id="writing-quality-hint" style="margin-top:8px;line-height:1.8"></div>
+        <div class="bonus-hint">💡 Mention the real court case connected to this amendment for a bonus point!</div>
+      </div>
+      <div class="submit-row">
+        <div>
+          <button class="btn-submit" id="submit-btn" disabled onclick="submitArg()">SUBMIT TO THE JURY →</button>
+          <div class="submit-hint">${G.attempt>1?'⚠ Second attempt — 2 pts max':'First attempt — up to 3 pts'}</div>
+        </div>
+        <div id="save-status" class="save-status"></div>
+      </div>`;
+    document.addEventListener('focusin',function handler(e){
+      if(e.target&&e.target.id==='write-area'){setTimeout(()=>avShow(_avGet('write'),true),400);document.removeEventListener('focusin',handler);}
+    });
+  }
+  else if(G.gamePhase==='deal'){
+    body.innerHTML=`<div class="progress-strip">${dots()}</div>
+      <div class="result-panel deal">
+        <span class="result-icon">🤝</span>
+        <div class="result-verdict">DEAL TAKEN</div>
+        ${miaBtn(lv.dealResponse,'mia-deal')}
+        <div class="result-body">${lv.dealResponse}</div>
+        <div class="real-case-box"><strong>${lv.realCase}</strong>${lv.realCaseDesc}</div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-next" onclick="goFight()">GO BACK & FIGHT IT</button>
+        <button class="btn-retry" onclick="nextLevel()">NEXT CASE →</button>
+      </div>`;
+  }
+  else if(G.gamePhase==='result-win'){
+    const pts=G.completedLevels[G.currentLevel]?G.completedLevels[G.currentLevel].pts:0;
+    const bonus=G.completedLevels[G.currentLevel]&&G.completedLevels[G.currentLevel].bonus;
+    body.innerHTML=`<div class="progress-strip">${dots()}</div>
+      <div class="result-panel win">
+        <span class="result-icon">⚖️✅</span>
+        <div class="result-verdict">THE JURY RULES IN YOUR FAVOR</div>
+        ${miaBtn(lv.winResponse,'mia-win')}
+        <div class="result-body">${lv.winResponse}</div>
+        <div class="result-your-answer"><strong style="color:var(--orange-light);font-style:normal">Your response (saved):</strong><br>"${G.writtenResponse}"</div>
+        <div class="real-case-box"><strong>Real Case — Did You Know? ${lv.realCase}</strong>${lv.realCaseDesc}</div>
+        <div class="pts-earned">+${pts} points${pts>=3?' 🏆 First try!':''}</div>
+        ${bonus?'<div class="bonus-earned">⭐ +1 Bonus Point — Court case mentioned!</div>':''}
+      </div>
+      <div class="result-actions"><button class="btn-next" onclick="nextLevel()">NEXT CASE →</button></div>`;
+  }
+  else if(G.gamePhase==='result-lose'){
+    body.innerHTML=`<div class="progress-strip">${dots()}</div>
+      <div class="result-panel lose">
+        <span class="result-icon">❌</span>
+        <div class="result-verdict">THE JURY RULES AGAINST YOU</div>
+        ${miaBtn(lv.loseResponse,'mia-lose')}
+        <div class="result-body">${lv.loseResponse}</div>
+        <div class="result-your-answer"><strong style="color:#E88;font-style:normal">Your response (saved):</strong><br>"${G.writtenResponse}"</div>
+        <div class="real-case-box"><strong>Real Case — Did You Know? ${lv.realCase}</strong>${lv.realCaseDesc}</div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-next" onclick="tryAgain()">TRY AGAIN</button>
+        <button class="btn-retry" onclick="nextLevel()">SKIP TO NEXT CASE</button>
+      </div>`;
+  }
+  window.scrollTo(0,0);
+}
+
+function chooseFight(){G.gamePhase='argue';render();}
+function chooseDeal(){
+  G.gamePhase='deal';
+  const lv=LEVELS.find(l=>l.id===G.currentLevel);
+  if(!G.completedLevels[lv.id]){
+    G.completedLevels[lv.id]={pts:0,attempts:0,bonus:false};saveLocal();
+    dbSave({student_name:G.player,level_id:lv.id,amendment:lv.amendment,case_title:lv.caseTitle,
+      choice:'deal',argument_selected:'N/A',argument_strength:'N/A',
+      written_response:'Student took the deal',write_prompt_answer:'N/A',
+      result:'deal',attempts:0,points_earned:0,bonus_earned:false});
+  }
+  render();
+}
+function goFight(){G.gamePhase='argue';G.attempt=1;render();}
+function selArg(i){
+  G.selectedArg=i;
+  document.querySelectorAll('.arg-btn').forEach((b,j)=>b.classList.toggle('selected',j===i));
+  checkReady();
+}
+function onWrite(){
+  const val=document.getElementById('write-area').value;
+  G.writtenResponse=val;
+  const len=val.trim().length;
+  const c=document.getElementById('char-count');
+  c.textContent=len+' characters'+(len<80?' — need at least 80 to submit':' ✓ length ok — check criteria below');
+  c.className='char-count'+(len>=80?' good':'');
+  checkReady();
+}
+function checkWritingQuality(text) {
+  const t = text.toLowerCase();
+  // Must have at least 2 of 3: amendment reference, case fact, reasoning word
+  const hasAmendment = /amendment|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|right to|freedom of|protects/.test(t);
+  const hasReasoning = /because|therefore|this means|which means|however|since|as a result|this shows|proves|demonstrates|violates|does not violate|wasn't violated|was violated/.test(t);
+  const hasFact = /destiny|jaylen|marcus|andre|johnson|darius|keisha|brownsville|school|police|officer|soldier|government|court|arrest|search|fired|suspended|locked|gun|weapon|park|cafeteria/.test(t);
+  const score = (hasAmendment?1:0) + (hasReasoning?1:0) + (hasFact?1:0);
+  return score >= 2;
+}
+function checkReady(){
+  const btn=document.getElementById('submit-btn');
+  if(!btn)return;
+  const text = G.writtenResponse.trim();
+  const len = text.length;
+  const quality = len >= 80 ? checkWritingQuality(text) : false;
+  btn.disabled = !(G.selectedArg !== null && len >= 80 && quality);
+  // Update hint
+  const hint = document.getElementById('writing-quality-hint');
+  if(hint && len > 0) {
+    const t = text.toLowerCase();
+    const hasAmendment = /amendment|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|right to|freedom of|protects/.test(t);
+    const hasReasoning = /because|therefore|this means|which means|however|since|as a result|this shows|proves|demonstrates|violates|does not violate/.test(t);
+    const hasFact = /destiny|jaylen|marcus|andre|johnson|darius|keisha|brownsville|school|police|officer|soldier|government|court|arrest|search|fired|suspended|locked|gun|weapon|park|cafeteria/.test(t);
+    const items = [
+      {label:'Named the amendment or right', done: hasAmendment},
+      {label:'Connected to a specific fact from the case', done: hasFact},
+      {label:'Explained your reasoning (because / therefore / this means)', done: hasReasoning},
+    ];
+    hint.innerHTML = items.map(item =>
+      '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:11px;color:'+(item.done?'#88FF88':'rgba(250,246,238,.4)') +'">'+
+      (item.done?'✅':'⬜')+' '+item.label+'</span>'
+    ).join('');
+  }
+}
+function checkBonus(text,keywords){
+  const t=text.toLowerCase();
+  return keywords.some(k=>t.includes(k.toLowerCase()));
+}
+async function submitArg(){
+  const lv=LEVELS.find(l=>l.id===G.currentLevel);
+  const chosen=lv.arguments[G.selectedArg];
+  const basePts=G.attempt===1?3:2;
+  const won=chosen.strength==='strong';
+  const bonus=won&&checkBonus(G.writtenResponse,lv.bonusKeywords);
+  const totalPts=won?(basePts+(bonus?1:0)):0;
+  const btn=document.getElementById('submit-btn');
+  const status=document.getElementById('save-status');
+  btn.disabled=true;
+  if(status)status.textContent='💾 Saving...';
+  const ok=await dbSave({
+    student_name:G.player,level_id:lv.id,amendment:lv.amendment,case_title:lv.caseTitle,
+    choice:'fight',argument_selected:String.fromCharCode(65+G.selectedArg)+'. '+chosen.text.substring(0,80)+'...',
+    argument_strength:chosen.strength,written_response:G.writtenResponse,write_prompt_answer:G.writtenResponse,
+    result:won?'win':'lose',attempts:G.attempt,points_earned:totalPts,bonus_earned:bonus
+  });
+  if(status)status.textContent=ok?'✅ Saved!':'⚠ Save failed';
+  if(won){G.score+=totalPts;G.completedLevels[lv.id]={pts:totalPts,attempts:G.attempt,bonus};G.gamePhase='result-win';}
+  else{G.gamePhase='result-lose';}
+  saveLocal();
+  setTimeout(render,700);
+}
+function tryAgain(){G.attempt=2;G.selectedArg=null;G.writtenResponse='';G.gamePhase='argue';render();}
+function nextLevel(){
+  showScreen('s-map');
+  // Check if all levels complete
+  const allDone = LEVELS.every(l => G.completedLevels[l.id]);
+  if(allDone) {
+    setTimeout(()=>{
+      const total = Object.values(G.completedLevels).reduce((s,v)=>s+v.pts,0);
+      const bonus = Object.values(G.completedLevels).filter(v=>v.bonus).length;
+      avShow("You finished all 4 demo scenarios! Your final score is "+total+" points"+(bonus>0?" with "+bonus+" bonus points for citing real court cases":"")+". That's real legal thinking. You should be proud.", false);
+    }, 800);
+  }
+}
+
+async function loadDash(){
+  const tbody=document.getElementById('dash-tbody');
+  tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:50px;color:var(--smoke);font-family:var(--font-mono)">Loading...</td></tr>';
+  const filters={student:document.getElementById('f-student').value,level:document.getElementById('f-level').value,result:document.getElementById('f-result').value};
+  dashData=await dbLoad(filters);
+  const sf=document.getElementById('f-student');
+  const cv=sf.value;
+  const allStudents=[...new Set(dashData.map(r=>r.student_name))].sort();
+  sf.innerHTML='<option value="">All Students</option>'+allStudents.map(s=>'<option value="'+s+'"'+(s===cv?' selected':'')+'>'+s+'</option>').join('');
+  const students=[...new Set(dashData.map(r=>r.student_name))];
+  const totalPts=dashData.reduce((s,r)=>s+r.points_earned,0);
+  const avg=students.length>0?(totalPts/students.length).toFixed(1):0;
+  const bonusTotal=dashData.filter(r=>r.bonus_earned).length;
+  const done=students.filter(s=>[...new Set(dashData.filter(r=>r.student_name===s).map(r=>r.level_id))].length>=10).length;
+  document.getElementById('d-students').textContent=students.length;
+  document.getElementById('d-responses').textContent=dashData.length;
+  document.getElementById('d-avg').textContent=avg;
+  document.getElementById('d-bonus').textContent=bonusTotal;
+  document.getElementById('d-complete').textContent=done;
+  if(!dashData.length){tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:50px;color:var(--smoke)">No responses yet.</td></tr>';return;}
+  tbody.innerHTML=dashData.map(r=>{
+    const d=new Date(r.created_at);
+    const t=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const rt=r.result==='win'?'tag-win':r.result==='lose'?'tag-lose':'tag-deal';
+    const rl=r.result==='win'?'✅ Won':r.result==='lose'?'❌ Lost':'🤝 Deal';
+    const st=r.argument_strength==='strong'?'tag-strong':r.argument_strength==='ok'?'tag-ok':r.argument_strength==='weak'?'tag-weak':'';
+    return '<tr><td class="stu-cell">'+r.student_name+'</td>'+
+      '<td><strong style="color:var(--gold)">L'+r.level_id+'</strong><br><span style="font-size:10px;color:var(--smoke)">'+r.amendment+'</span></td>'+
+      '<td style="font-size:11px;color:var(--smoke)">'+r.case_title+'</td>'+
+      '<td><span class="tag '+(r.choice==='fight'?'tag-win':'tag-deal')+'">'+(r.choice==='fight'?'⚔ Fight':'🤝 Deal')+'</span></td>'+
+      '<td>'+(r.argument_strength?'<span class="tag '+st+'">'+r.argument_strength+'</span>':'—')+'</td>'+
+      '<td><span class="tag '+rt+'">'+rl+'</span><br><span style="font-size:10px;color:var(--smoke)">Try '+(r.attempts||1)+'</span></td>'+
+      '<td class="pts-cell" style="color:'+(r.points_earned>0?'var(--gold)':'var(--smoke)')+'">'+r.points_earned+'</td>'+
+      '<td style="text-align:center">'+(r.bonus_earned?'<span class="tag tag-bonus">⭐ YES</span>':'—')+'</td>'+
+      '<td class="resp-text">'+(r.written_response||'—')+'</td>'+
+      '<td style="font-size:10px;color:var(--smoke);white-space:nowrap">'+t+'</td></tr>';
+  }).join('');
+}
+function exportCSV(){
+  if(!dashData.length){alert('No data to export yet.');return;}
+  const h=['Student','Level','Amendment','Case','Choice','Arg Strength','Result','Attempts','Points','Bonus','Written Response','Time'];
+  const rows=dashData.map(r=>[r.student_name,r.level_id,r.amendment,r.case_title,r.choice,r.argument_strength,r.result,r.attempts,r.points_earned,r.bonus_earned?'YES':'NO','"'+(r.written_response||'').replace(/"/g,"'")+'"',new Date(r.created_at).toLocaleString()]);
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='rights_defender_responses.csv';
+  a.click();
+}
+
+loadLocal();
+if(G.player)document.getElementById('player-name').value=G.player;
+window.addEventListener('load',()=>setTimeout(()=>avShow(_avGet('title'),true),1400));
+</script>
+</body>
+</html>
