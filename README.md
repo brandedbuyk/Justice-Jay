@@ -12,7 +12,7 @@
 
 ## 🎮 Play the Demo
 
-**[▶ Play Rights Defender (Public Demo)](https://your-netlify-url.netlify.app)**
+**[▶ Play Rights Defender (Public Demo)](justicejay.netlify.app)**
 
 *4 playable scenarios · No login required · Works on any device*
 
